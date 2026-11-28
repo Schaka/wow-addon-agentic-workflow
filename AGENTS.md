@@ -5,6 +5,7 @@ This repository builds addons for World of Warcraft: Forever, a separate client 
 ## Rules
 
 1. Do not write an API name from memory. Look it up on the pinned build with the `wow-api-verify` skill.
+   Do not write a spell ID, a talent or an effect value from memory. Look it up with the `wow-game-data` skill.
 2. Do not assume that Classic or Midnight behavior applies to Forever.
 3. Do not send keystrokes, mouse events or window automation to the game client. Blizzard treats a program that presses keys as a Terms of Use violation. The user types `/reload`.
 4. Do not change or delete files in the `WTF` folder of the user.
@@ -61,6 +62,7 @@ To suppress one finding, add `-- waw-ignore: <rule>` on the line or on the line 
 | Skill | Use it when |
 | --- | --- |
 | `wow-api-verify` | You call a game API, event, enum, widget method or CVar |
+| `wow-game-data` | Code uses a spell ID, a talent or the value of a spell effect |
 | `wow-code-graph` | You must find or understand Lua or XML |
 | `wow-reference-lookup` | You build a feature that Blizzard or a popular addon already has |
 | `wow-forever-migrate` | You port an addon from another client |
