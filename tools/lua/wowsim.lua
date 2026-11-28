@@ -465,6 +465,9 @@ function M.new(api)
   function methods:Hide() self.__shown = false end
   function methods:SetShown(v) self.__shown = not not v end
   function methods:IsShown() return self.__shown end
+  -- The alpha stays as the code set it, so that a test can read it. A new widget has the alpha 1, as in the client.
+  function methods:SetAlpha(alpha) self.__alpha = alpha end
+  function methods:GetAlpha() return self.__alpha == nil and 1 or self.__alpha end
   -- The client calls a frame visible only when the frame and all its parents are shown.
   function methods:IsVisible()
     local frame = self

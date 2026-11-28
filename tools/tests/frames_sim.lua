@@ -21,4 +21,8 @@ local other = env.CreateFrame("Frame")
 child:SetParent(other)
 check(child:GetParent() == other and child:IsVisible(), "SetParent moves the child to a shown parent")
 
+check(child:GetAlpha() == 1, "a new frame has the alpha 1")
+child:SetAlpha(0.25)
+check(child:GetAlpha() == 0.25, "GetAlpha returns the alpha that the code set")
+
 print("ok")
