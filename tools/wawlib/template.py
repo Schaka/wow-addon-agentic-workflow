@@ -9,7 +9,8 @@ from . import core
 MANAGED = ["tools", ".agents", ".claude", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github", ".codex", ".cursor",
            ".vscode", ".gemini", ".gitignore", ".editorconfig", ".luacheckrc", ".luarc.json", ".mcp.json",
            "LICENSE", "waw", "waw.cmd", ".cbmignore", "docs/platform.md", "docs/testing.md", "docs/migration", "docs/guidelines.md"]
-IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc")
+# A *.local.json file in .claude belongs to one machine and one repository. A sync must not replace it.
+IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "settings.local.json")
 
 
 def _clear_symlinks(source: pathlib.Path, target: pathlib.Path) -> None:

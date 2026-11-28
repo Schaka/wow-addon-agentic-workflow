@@ -32,6 +32,16 @@ class TemplateSync(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertEqual(os.readlink(link), "../.agents/skills")
 
+    def test_sync_keeps_local_settings(self):
+        """A sync must not replace the local settings of a repository."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = pathlib.Path(tmp) / "Addon"
+            template.create(dest)
+            local = dest / ".claude" / "settings.local.json"
+            local.write_text('{"permissions": {"allow": ["WebSearch"]}}', encoding="utf-8")
+            template.sync(dest)
+            self.assertIn("WebSearch", local.read_text(encoding="utf-8"))
+
     def test_sync_replaces_wrong_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = pathlib.Path(tmp) / "Addon"
