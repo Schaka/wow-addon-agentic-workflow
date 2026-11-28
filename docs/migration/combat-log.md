@@ -38,7 +38,7 @@ These features do not have a verified replacement on the pinned build:
 
 1. A swing timer that needs each melee swing.
 2. A full log of the actions of other players.
-3. Damage breakdowns that need each hit from each source.
+3. Damage breakdowns that need each hit from each source. The spell of your own hit has a partial replacement. See "Recipe: name the spell of your own damage hits" in `docs/migration/field-notes.md`.
 
 Do not parse combat log chat lines as a workaround. Reports state that these lines are also not readable by addons.
 

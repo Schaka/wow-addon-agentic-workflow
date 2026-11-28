@@ -49,6 +49,10 @@ The client runs a restricted Lua 5.1. It has no `io`, `os`, `require`, `dofile` 
 
 Forever uses the Midnight addon restrictions. The Warcraft Wiki and the addon restriction fields in the Blizzard API documentation support this. See `docs/migration/combat-log.md` and `docs/migration/secret-values.md`.
 
+## Item links
+
+An item link holds the level and the specialization of the player who sees it. These are the 8th and 9th fields after the item ID. A link that the client saved on build 71037 is `item:282283::::::::30:1491::11:::`. So two players can see a different item string for the same drop. If an addon matches items between players, it must leave out these two fields. UpgradeBuddy measured this on 2026-11-22, and the Warcraft Wiki names the fields `linkLevel` and `specializationID`.
+
 ## Deprecation shims
 
 A deprecation shim is a Blizzard alias that keeps an old API name working. The files in `Blizzard_Deprecated*` define these aliases. The CVar `loadDeprecationFallbacks` controls whether they load. Blizzard states that it will remove them.

@@ -136,9 +136,43 @@ Hooks on Blizzard functions do not reveal more data. A hook receives the same se
 
 The client shows its own loss of control display. `C_LossOfControl.GetActiveLossOfControlData(index)` returns the same data. Use `priority` and `displayType`, which are never secret, to choose an entry. Pass the icon and the duration object to widgets.
 
+## Recipe: name the spell of your own damage hits
+
+A damage text addon must put the right spell next to each hit. On Forever, no event carries that link. This recipe records what the client gives, what it hides, and the design that worked best. A recording tool in a private fork of Mik's Scrolling Battle Text measured the facts on build 71037 on 2026-11-21, in the open world.
+
+| Data | Readable? | Evidence |
+| --- | --- | --- |
+| `UNIT_COMBAT` for `target`: event, flag text (`CRITICAL`) and school mask | Yes | Client |
+| `UNIT_COMBAT` amount of a hit of the player | No. All 46 counted hits in combat had a secret amount. | Client |
+| Spell ID of a cast of the player in `UNIT_SPELLCAST_SUCCEEDED` | Yes. All 38 counted casts were readable. | Client |
+| A spell ID or a spell name in any event of a hit | Not present | Docs |
+| `C_DamageMeter` session and spells, 3 seconds into a fight | No. Totals and spell IDs were secret. | Client |
+| `C_DamageMeter` spells, 1 second after the fight | Yes. Each spell had a readable ID and total. | Client |
+
+These facts follow from the table:
+
+1. Only the time of your own casts links a hit to a spell. Nothing else readable does.
+2. Two casts can share one frame. An instant cast after a cast-time spell finishes got the same timestamp as that spell.
+3. The amount cannot name the spell, because it is secret. The damage range in the spell description is useless in combat.
+4. The flight time cannot name the spell. Frostbolt took 0.29 to 1.13 seconds from cast to hit, depending on the distance. The ranges of two spells overlap.
+5. The meter gives exact damage for each spell, but only after the fight.
+
+No addon that was checked solves this. Midnight Floating Combat Text states that it shows no icon next to a single hit. BattleText Forever states that the game does not say which spell did the damage. Reborn Combat Text and Mik's Scrolling Battle Text use the last cast or a time window, which names the wrong spell for two casts that land together.
+
+The design that gave correct icons for single casts and an honest answer for the rest:
+
+1. Keep a list of the casts of the player with their times. Leave out helpful spells and auto attacks.
+2. When a hit arrives, take the casts of the last 1.5 seconds that did not get a hit yet. Remove a cast if its school shares no bit with the school of the hit. Read the school from the spell description (`C_Spell.GetSpellDescription`), or learn it after two agreeing clean hits.
+3. If one spell is left, name it. If the same spell was cast twice, name that spell.
+4. If two different spells are left, put both hits of the pair into one row with the icons of both spells. The row lists the number of each hit, for example `a + b [2 Hits]`. A sum is not possible, because the amounts are secret. If three or more spells are left, show no icon.
+5. A cast that already got a hit can name another hit of the same burst for 0.3 seconds, but only if no cast without a hit is left. Then the cast is spent.
+6. Give ticks, swings, procs and pets to separate rules, because they have no cast of their own.
+
+In the recordings, this design agreed with the old matcher for all 12 single casts. It cannot say which of two same-school hits belongs to which cast, for example Frostbolt and Ice Lance with Shatter. Test every change with the recording tool, because a wrong icon is worse than none.
+
 ## Dead ends
 
-These ideas do not get secret data back. Each one was researched during the ArenaLive port. Do not research them again without new evidence, such as a new build or a Blizzard change.
+These ideas do not get secret data back. Each one was researched during a real port. Do not research them again without new evidence, such as a new build or a Blizzard change. If a test in the client shows a new way to read data that this document calls hidden, record it here with the build and the date.
 
 | Idea | Why it fails | Evidence |
 | --- | --- | --- |
@@ -152,6 +186,10 @@ These ideas do not get secret data back. Each one was researched during the Aren
 | Take data from BigDebuffs | BigDebuffs has no Forever build. Its modern path skips every aura with a secret spell ID. | Its source |
 | Parse combat log chat lines, from `COMBAT_LOG_MESSAGE` or from the window with `GetMessageInfo` | Each line reaches addon code as an 8-character escape token (shape `\|K...\|k`). The client puts the real text in its place at draw time. The token is readable but carries no data. | Client, 2026-11-08 |
 | Hook the Blizzard combat log processor | It runs in the secure environment (`UseSecureEnvironment: 1`) and wraps its calls with `securecallfunction`. The global functions of `Blizzard_CombatLog` only handle menus and filter buttons. | Docs, FrameXML |
+| Name a hit by its amount, with the damage range of the spell description | The amount of your own hit is secret in combat. | Client, 2026-11-21 |
+| Name a hit by the flight time of each spell | The flight time of one spell changes with the distance, so the ranges of two spells overlap. | Client, 2026-11-21 |
+| Read the damage of each spell from `C_DamageMeter` during a fight | The session and the spell rows are secret in combat. They are readable after the fight. | Client, 2026-11-21 |
+| Find an event that gives the spell of a hit | `UNIT_COMBAT` has no spell ID, and `C_CombatText.GetCurrentEventInfo` has secret returns. No addon found one. | Docs, other addons |
 | Share cooldowns with Open Raid Library | It does not load on Forever, and it stops messages in combat on Midnight. | Its source |
 
 The only tools that work on secret data are the widgets that accept secret values, the client aura filters, and the custom aura container. If a feature needs a decision in addon code that depends on enemy combat data, assume that the feature cannot work in combat.
