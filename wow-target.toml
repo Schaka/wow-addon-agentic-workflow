@@ -6,11 +6,11 @@ product = "wowf"                 # Blizzard version-service product code for WoW
 game_type = "camelot"            # TOC game type. The client also accepts the alias "forever".
 interface = 16001                # The value for "## Interface:" in every addon TOC
 version = "1.60.1"
-build = 71139
+build = 71309
 ui_source_repo = "Gethe/wow-ui-source"
 ui_source_branch = "forever"
-ui_source_commit = "d9c22e32cb240afb82bb2ecefbb78ef935333f59"
-reviewed = "2026-11-26"          # The date that a person or agent last reviewed the API diff
+ui_source_commit = "e52e9b10ac9a55e7e3a7956f407da0872bf8a922"
+reviewed = "2026-12-05"          # The date that a person or agent last reviewed the API diff
 
 [retail]
 # The Midnight (Mainline) client. Used only to compare APIs. Forever is not retail.

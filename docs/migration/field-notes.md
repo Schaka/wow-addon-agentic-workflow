@@ -19,6 +19,7 @@ The first port was ArenaLive, a unit frame addon from TBC Classic, on build 1.60
 | `spellID` in `UNIT_SPELLCAST_*` events of other players | No, also in the open world and out of combat | Client |
 | `Cooldown:GetCooldownTimes` | Secret for a frame with the secret cooldown aspect | Docs |
 | Loss of control data of the player (`C_LossOfControl`) | Can be secret: the flag is `SecretWhenLossOfControlRestricted`. `priority` and `displayType` are never secret. | Docs |
+| `C_Navigation.GetDistance` | Not always. If the client restricts access to your position on the map, the call returns no values. New in build 1.60.1.71309. | Docs (`RequiresPlayerPositionAccess`), 2026-12-05 |
 
 ### Combat recorder results
 
